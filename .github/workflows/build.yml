@@ -1,0 +1,24 @@
+name: Build Black Ops IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: xcode-27
+    env:
+      BLACK_OPS_BUNDLE_PREFIX: org.wiilauncher.blackops
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: brew install cmake ninja bartycrouch
+      - name: Build unsigned IPA
+        run: bash build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Black-Ops-IPA
+          path: Black-Ops.ipa
+          if-no-files-found: error
