@@ -25,6 +25,10 @@ fi
 if ! git -C "$source_dir" apply --reverse --check "$kit_dir/black-ops.patch" 2>/dev/null; then
   git -C "$source_dir" apply "$kit_dir/black-ops.patch"
 fi
+project_file="$source_dir/Source/iOS/App/DolphiniOS.xcodeproj/project.pbxproj"
+# Xcode 27.1 requires iOS 15 or later. Preserve higher target minimums.
+perl -pi -e 's/(IPHONEOS_DEPLOYMENT_TARGET = )14\.0;/${1}15.0;/g' "$project_file"
+
 icon_path="$source_dir/Source/iOS/App/DolphiniOS/Assets.xcassets/AppIconBeta.appiconset/diosyellowbeta.png"
 cp "$kit_dir/Black-Ops-Icon.png" "$icon_path"
 
