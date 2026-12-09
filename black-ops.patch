@@ -1,0 +1,68 @@
+diff --git a/Source/iOS/App/Common/UI/SoftwareList/SoftwareListViewController.mm b/Source/iOS/App/Common/UI/SoftwareList/SoftwareListViewController.mm
+index a36a8ff..ab49cf3 100644
+--- a/Source/iOS/App/Common/UI/SoftwareList/SoftwareListViewController.mm
++++ b/Source/iOS/App/Common/UI/SoftwareList/SoftwareListViewController.mm
+@@ -14,6 +14,9 @@
+ 
+ #import "UICommon/GameFile.h"
+ 
++#include <array>
++#include <string_view>
++
+ @interface SoftwareListViewController ()
+ 
+ @end
+@@ -21,6 +24,7 @@
+ @implementation SoftwareListViewController {
+   NSString* _wiiUpdateSource;
+   bool _wiiUpdateIsOnline;
++  bool _didLaunchBlackOps;
+ }
+ 
+ - (void)viewDidLoad {
+@@ -40,11 +44,32 @@
+     dispatch_async(dispatch_get_main_queue(), ^{
+       self->_gameFiles = [[GameFileCacheManager sharedManager] getGames];
+       [self.collectionView reloadData];
++      [self launchBlackOpsIfAvailable];
+     });
+   }];
+ }
+ 
++- (void)launchBlackOpsIfAvailable {
++  if (_didLaunchBlackOps || !self.view.window || self.presentedViewController ||
++      self.navigationController.topViewController != self) {
++    return;
++  }
++
++  static constexpr std::array<std::string_view, 7> blackOpsGameIDs{
++      "SC7I52", "SC7E52", "SC7P52", "SC7F52", "SC7D52", "SC7S52", "SC7Z52"};
++  for (GameFilePtrWrapper* game in _gameFiles) {
++    const auto& gameID = game.gameFile->GetGameID();
++    for (std::string_view blackOpsGameID : blackOpsGameIDs) {
++      if (gameID == blackOpsGameID) {
++        [self loadGameFile:game];
++        return;
++      }
++    }
++  }
++}
++
+ - (void)loadGameFile:(GameFilePtrWrapper*)gameFileWrapper {
++  _didLaunchBlackOps = true;
+   std::shared_ptr<const UICommon::GameFile> game = gameFileWrapper.gameFile;
+   
+   std::shared_ptr<const UICommon::GameFile> second_game = nullptr;
+diff --git a/Source/iOS/App/DolphiniOS/Info.plist b/Source/iOS/App/DolphiniOS/Info.plist
+index 4f9d0b7..dad5337 100644
+--- a/Source/iOS/App/DolphiniOS/Info.plist
++++ b/Source/iOS/App/DolphiniOS/Info.plist
+@@ -6,6 +6,8 @@
+ 	<string>NotSet</string>
+ 	<key>CADisableMinimumFrameDurationOnPhone</key>
+ 	<true/>
++	<key>CFBundleDisplayName</key>
++	<string>Black Ops</string>
+ 	<key>CFBundleDocumentTypes</key>
+ 	<array>
+ 		<dict>
